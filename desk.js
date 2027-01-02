@@ -26,6 +26,9 @@ const dict=SR&&{start:()=>new Promise((ok,no)=>{r=new SR();r.lang='nl-NL';r.cont
 window.claude={use:w=>w==='dictation'?Promise.resolve(dict||null):w==='sample'?Promise.resolve(null):go.then(()=>w==='db'?db:mcp)};
 addEventListener('online',()=>sy?.poke(0));addEventListener('focus',()=>sy?.poke(0));
 document.addEventListener('keydown',e=>{if(e.key==='n'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName)&&!document.querySelector('[role=dialog]')){const b=document.querySelector('.bar [data-a=add]');if(b){e.preventDefault();b.click()}}});
+// Een mail vanuit de knop in Gmail, zie mail.js
+const mk=new Set(),mail=m=>{if(!m||mk.has(m.k))return;if(!D.mail)return setTimeout(()=>mail(m),60);mk.add(m.k);D.mail(m)},wacht=()=>{if(dub||!sy)return;try{const m=JSON.parse(localStorage.getItem('lacune-mail')||'null');if(!m)return;localStorage.removeItem('lacune-mail');if(Date.now()-m.at<36e5)mail(m)}catch{}};
+if(window.BroadcastChannel){const b=new BroadcastChannel('lacune-mail');b.onmessage=e=>{const m=e.data;if(!m?.k||m.ok||dub||!sy)return;b.postMessage({ok:m.k});mail(m)}}go.then(wacht);addEventListener('focus',wacht);
 // Eén venster tegelijk, anders overschrijven twee vensters elkaars bewaarde stand
 async function start(){let k,b;try{k=await get('sleutel');b=k&&await get('stand')}catch{}if(k){let s;try{s=b&&await unseal(k,b)}catch{}sy=make(k,s||undefined);if(!s)await sy.run().catch(()=>{});if(!sy)return;sy.listen();sy.poke(0);hoi();ready();all()}D.fresh()}
 const L=navigator.locks;if(L)L.request('pax',{ifAvailable:true},l=>{if(l){start();return new Promise(()=>{})}dub=true;D.fresh();L.request('pax',()=>{dub=false;start();return new Promise(()=>{})})});else start();
